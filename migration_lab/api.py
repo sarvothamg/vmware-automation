@@ -64,12 +64,14 @@ def make_handler():
             # Silence default request logging in automated tests and keep output clean.
             return
 
-        def _send_json(self, status: HTTPStatus, payload: dict) -> None:
+        def _send_json(self, status: HTTPStatus, payload: dict, close_connection: bool = False) -> None:
             encoded = json.dumps(payload, indent=2).encode("utf-8")
             self.send_response(status.value)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(encoded)))
             self.send_header("X-Content-Type-Options", "nosniff")
+            if close_connection:
+                self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(encoded)
 
@@ -111,7 +113,11 @@ def make_handler():
             payload, error = self._read_json_body()
             if error is not None:
                 status, body = error
-                self._send_json(status, body)
+                self._send_json(
+                    status,
+                    body,
+                    close_connection=(status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE),
+                )
                 return
             try:
                 if self.path == "/api/v1/assess":

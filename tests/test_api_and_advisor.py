@@ -1,4 +1,5 @@
 import copy
+import http.client
 import json
 import threading
 import unittest
@@ -126,10 +127,18 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 404)
 
     def test_oversized_payload_returns_413(self):
-        oversized = b" " * (MAX_BODY_BYTES + 1)
-        status, body = self._request("POST", "/api/v1/assess", oversized)
-        self.assertEqual(status, 413)
-        self.assertIn("1 MiB", body["error"])
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.putrequest("POST", "/api/v1/assess")
+            conn.putheader("Content-Type", "application/json")
+            conn.putheader("Content-Length", str(MAX_BODY_BYTES + 1))
+            conn.endheaders()
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            self.assertEqual(resp.status, 413)
+            self.assertIn("1 MiB", body["error"])
+        finally:
+            conn.close()
 
 
 if __name__ == "__main__":
