@@ -112,3 +112,7 @@ The example intentionally returns exit code 1 with two blocked VMs. This is an o
 Sarvotham Golla
 
 VMware | Automation | Cloud Infrastructure Engineer
+
+## HCX-style migration evidence preflight
+
+[Offline evidence lab](migration_lab/HCX_READINESS.md) combines capacity assessment with fictional network, appliance and approval evidence. Missing or negative evidence blocks readiness; no HCX or vCenter API is contacted.
