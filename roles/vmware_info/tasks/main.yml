@@ -1,1 +1,45 @@
 ---
+- name: Verify vCenter credentials are provided via environment
+  ansible.builtin.assert:
+    that:
+      - vcenter_username | length > 0
+      - vcenter_password | length > 0
+    fail_msg: Set LAB_VCENTER_USER and LAB_VCENTER_PASSWORD in your local environment.
+  no_log: true
+
+- name: Gather virtual machine inventory
+  community.vmware.vmware_vm_info:
+    hostname: "{{ vcenter_hostname }}"
+    username: "{{ vcenter_username }}"
+    password: "{{ vcenter_password }}"
+    validate_certs: "{{ validate_certs }}"
+  delegate_to: localhost
+  register: vmware_info_vms
+
+- name: Gather cluster inventory
+  vmware.vmware.cluster_info:
+    hostname: "{{ vcenter_hostname }}"
+    username: "{{ vcenter_username }}"
+    password: "{{ vcenter_password }}"
+    validate_certs: "{{ validate_certs }}"
+    datacenter: "{{ datacenter_name }}"
+  delegate_to: localhost
+  register: vmware_info_clusters
+
+- name: Gather datastore inventory
+  community.vmware.vmware_datastore_info:
+    hostname: "{{ vcenter_hostname }}"
+    username: "{{ vcenter_username }}"
+    password: "{{ vcenter_password }}"
+    validate_certs: "{{ validate_certs }}"
+    datacenter: "{{ datacenter_name }}"
+  delegate_to: localhost
+  register: vmware_info_datastores
+
+- name: Summarize gathered lab inventory
+  ansible.builtin.debug:
+    msg:
+      datacenter: "{{ datacenter_name }}"
+      vm_count: "{{ vmware_info_vms.virtual_machines | default([]) | length }}"
+      cluster_count: "{{ vmware_info_clusters.clusters | default({}) | length }}"
+      datastore_count: "{{ vmware_info_datastores.datastores | default([]) | length }}"

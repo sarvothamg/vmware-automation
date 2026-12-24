@@ -3,6 +3,25 @@
   hosts: vcenter
   gather_facts: false
 
+  pre_tasks:
+    - name: Require explicit lab change approval
+      ansible.builtin.assert:
+        that:
+          - lab_change_approved | default(false) | bool
+        fail_msg: Explicit lab approval required (-e lab_change_approved=true). Authorized personal lab only.
+
+    - name: Validate required inputs
+      ansible.builtin.assert:
+        that:
+          - vm_name is defined
+          - vm_name | length > 0
+          - snapshot_name is defined
+          - snapshot_name | length > 0
+          - vcenter_username | length > 0
+          - vcenter_password | length > 0
+        fail_msg: Provide vm_name, snapshot_name, and set LAB_VCENTER_USER / LAB_VCENTER_PASSWORD.
+      no_log: true
+
   tasks:
     - name: Remove VM Snapshot
       community.vmware.vmware_guest_snapshot:
@@ -14,3 +33,4 @@
         name: "{{ vm_name }}"
         state: absent
         snapshot_name: "{{ snapshot_name }}"
+      delegate_to: localhost

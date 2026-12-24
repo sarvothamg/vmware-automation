@@ -1,0 +1,14 @@
+---
+# Fictional personal lab defaults only. Never commit real credentials or employer hostnames.
+vcenter_hostname: "{{ ansible_host | default('vcsa.example.com') }}"
+vcenter_username: "{{ lookup('ansible.builtin.env', 'LAB_VCENTER_USER') }}"
+vcenter_password: "{{ lookup('ansible.builtin.env', 'LAB_VCENTER_PASSWORD') }}"
+
+# Always validate TLS certificates by default against a trusted CA bundle.
+validate_certs: true
+
+datacenter_name: Lab-DC
+cluster_name: Lab-Cluster01
+
+# Mutating playbooks require explicit opt-in via: -e lab_change_approved=true
+lab_change_approved: false

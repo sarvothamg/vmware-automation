@@ -1,13 +1,24 @@
-# Remove VMware Snapshot
+# Remove a VM snapshot in an authorized personal lab with explicit confirmation.
+[CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string]$VMName,
 
-$vmName = "Demo-VM"
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string]$SnapshotName
+)
 
-$snapshotName = "Before_Change"
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
 
-Get-Snapshot `
--VM $vmName `
--Name $snapshotName |
-Remove-Snapshot `
--Confirm:$false
+if (-not $global:DefaultVIServer) {
+    throw 'Not connected to vCenter. Run connect_vcenter.ps1 first.'
+}
 
-Write-Host "Snapshot removed successfully."
+$snapshot = Get-Snapshot -VM $VMName -Name $SnapshotName -ErrorAction Stop
+if ($PSCmdlet.ShouldProcess("$VMName/$SnapshotName", 'Remove VM snapshot')) {
+    Remove-Snapshot -Snapshot $snapshot -Confirm:$false -ErrorAction Stop | Out-Null
+    Write-Output "Removed snapshot '$SnapshotName' from '$VMName'."
+}
