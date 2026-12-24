@@ -1,7 +1,6 @@
 ---
-vcenter_hostname: vcsa.example.com
-vcenter_username: administrator@vsphere.local
-vcenter_password: VMware123!
-
-validate_certs: false
-datacenter_name: Datacenter
+vcenter_hostname: "{{ ansible_host | default('vcsa.example.com') }}"
+vcenter_username: "{{ lookup('ansible.builtin.env', 'LAB_VCENTER_USER') }}"
+vcenter_password: "{{ lookup('ansible.builtin.env', 'LAB_VCENTER_PASSWORD') }}"
+validate_certs: true
+datacenter_name: Lab-DC

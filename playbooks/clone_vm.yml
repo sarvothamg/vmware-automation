@@ -3,6 +3,25 @@
   hosts: vcenter
   gather_facts: false
 
+  pre_tasks:
+    - name: Require explicit lab change approval
+      ansible.builtin.assert:
+        that:
+          - lab_change_approved | default(false) | bool
+        fail_msg: Explicit lab approval required (-e lab_change_approved=true). Authorized personal lab only.
+
+    - name: Validate required inputs
+      ansible.builtin.assert:
+        that:
+          - new_vm_name is defined
+          - new_vm_name | length > 0
+          - template_name is defined
+          - template_name | length > 0
+          - vcenter_username | length > 0
+          - vcenter_password | length > 0
+        fail_msg: Provide new_vm_name, template_name, and set LAB_VCENTER_USER / LAB_VCENTER_PASSWORD.
+      no_log: true
+
   tasks:
     - name: Clone VM
       community.vmware.vmware_guest:
@@ -11,6 +30,8 @@
         password: "{{ vcenter_password }}"
         validate_certs: "{{ validate_certs }}"
         datacenter: "{{ datacenter_name }}"
+        cluster: "{{ cluster_name }}"
         name: "{{ new_vm_name }}"
         template: "{{ template_name }}"
         state: poweredon
+      delegate_to: localhost

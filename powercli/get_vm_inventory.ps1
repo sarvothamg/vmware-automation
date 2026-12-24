@@ -1,13 +1,29 @@
-# Get VMware Virtual Machine Inventory
+# Collect read-only VM inventory from the active vCenter session.
+[CmdletBinding()]
+param(
+    [Parameter()]
+    [string]$Cluster
+)
 
-$vms = Get-VM
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
 
-foreach ($vm in $vms) {
-
-    Write-Host "VM Name:" $vm.Name
-    Write-Host "Power State:" $vm.PowerState
-    Write-Host "CPU:" $vm.NumCpu
-    Write-Host "Memory GB:" $vm.MemoryGB
-    Write-Host "-----------------------------"
-
+if (-not $global:DefaultVIServer) {
+    throw 'Not connected to vCenter. Run connect_vcenter.ps1 first.'
 }
+
+$params = @{ ErrorAction = 'Stop' }
+if ($Cluster) {
+    $params['Location'] = Get-Cluster -Name $Cluster -ErrorAction Stop
+}
+
+$vms = Get-VM @params | Sort-Object Name | ForEach-Object {
+    [PSCustomObject]@{
+        Name       = $_.Name
+        PowerState = $_.PowerState.ToString()
+        NumCpu     = $_.NumCpu
+        MemoryGB   = [math]::Round($_.MemoryGB, 2)
+    }
+}
+
+$vms

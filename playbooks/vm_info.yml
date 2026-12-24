@@ -3,16 +3,25 @@
   hosts: vcenter
   gather_facts: false
 
-  tasks:
+  pre_tasks:
+    - name: Verify vCenter credentials are provided via environment
+      ansible.builtin.assert:
+        that:
+          - vcenter_username | length > 0
+          - vcenter_password | length > 0
+        fail_msg: Set LAB_VCENTER_USER and LAB_VCENTER_PASSWORD in your local environment.
+      no_log: true
 
+  tasks:
     - name: Gather VM Information
       community.vmware.vmware_vm_info:
         hostname: "{{ vcenter_hostname }}"
         username: "{{ vcenter_username }}"
         password: "{{ vcenter_password }}"
         validate_certs: "{{ validate_certs }}"
+      delegate_to: localhost
       register: vm_info
 
     - name: Display Virtual Machines
-      debug:
+      ansible.builtin.debug:
         var: vm_info.virtual_machines
