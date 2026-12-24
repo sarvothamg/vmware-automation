@@ -1,0 +1,68 @@
+{
+  "inventory": {
+    "targets": {
+      "cluster-lab": {
+        "free_vcpu": 24,
+        "free_memory_gib": 64,
+        "free_disk_gib": 600,
+        "networks": [
+          "lab-net"
+        ]
+      }
+    },
+    "vms": [
+      {
+        "target": "cluster-lab",
+        "network": "lab-net",
+        "vcpu": 2,
+        "memory_gib": 4,
+        "disk_gib": 20,
+        "snapshot_present": false,
+        "id": "lab-ready-01"
+      },
+      {
+        "target": "cluster-lab",
+        "network": "lab-net",
+        "vcpu": 2,
+        "memory_gib": 4,
+        "disk_gib": 20,
+        "snapshot_present": false,
+        "id": "lab-blocked-02"
+      },
+      {
+        "target": "cluster-lab",
+        "network": "lab-net",
+        "vcpu": 2,
+        "memory_gib": 4,
+        "disk_gib": 20,
+        "snapshot_present": false,
+        "id": "lab-missing-03"
+      }
+    ]
+  },
+  "evidence": {
+    "lab-ready-01": {
+      "service_mesh_ready": true,
+      "network_mapping_verified": true,
+      "compatibility_verified": true,
+      "replication_ready": true,
+      "maintenance_approved": true,
+      "rollback_plan_reviewed": true
+    },
+    "lab-blocked-02": {
+      "service_mesh_ready": true,
+      "network_mapping_verified": false,
+      "compatibility_verified": true,
+      "replication_ready": true,
+      "maintenance_approved": true,
+      "rollback_plan_reviewed": true
+    },
+    "lab-missing-03": {
+      "service_mesh_ready": true,
+      "network_mapping_verified": true,
+      "compatibility_verified": true,
+      "replication_ready": true,
+      "maintenance_approved": true
+    }
+  }
+}
