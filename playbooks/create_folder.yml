@@ -22,13 +22,13 @@
 
   tasks:
     - name: Create VM Folder
-      community.vmware.vcenter_folder:
+      vmware.vmware.folder:
         hostname: "{{ vcenter_hostname }}"
         username: "{{ vcenter_username }}"
         password: "{{ vcenter_password }}"
         validate_certs: "{{ validate_certs }}"
-        datacenter_name: "{{ datacenter_name }}"
-        folder_name: "{{ folder_name }}"
+        datacenter: "{{ datacenter_name }}"
+        relative_path: "{{ folder_name }}"
         folder_type: vm
         state: present
       delegate_to: localhost

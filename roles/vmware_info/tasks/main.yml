@@ -17,7 +17,7 @@
   register: vmware_info_vms
 
 - name: Gather cluster inventory
-  community.vmware.vmware_cluster_info:
+  vmware.vmware.cluster_info:
     hostname: "{{ vcenter_hostname }}"
     username: "{{ vcenter_username }}"
     password: "{{ vcenter_password }}"
