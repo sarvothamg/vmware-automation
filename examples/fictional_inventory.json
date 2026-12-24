@@ -1,0 +1,15 @@
+{
+  "targets": {
+    "lab-cluster-a": {
+      "free_vcpu": 16,
+      "free_memory_gib": 64,
+      "free_disk_gib": 500,
+      "networks": ["lab-app", "lab-db"]
+    }
+  },
+  "vms": [
+    {"id": "lab-web-01", "target": "lab-cluster-a", "network": "lab-app", "vcpu": 2, "memory_gib": 8, "disk_gib": 40, "snapshot_present": false},
+    {"id": "lab-db-01", "target": "lab-cluster-a", "network": "lab-db", "vcpu": 4, "memory_gib": 16, "disk_gib": 100, "snapshot_present": true},
+    {"id": "lab-worker-01", "target": "lab-cluster-a", "network": "lab-missing", "vcpu": 2, "memory_gib": 8, "disk_gib": 40, "snapshot_present": false}
+  ]
+}
