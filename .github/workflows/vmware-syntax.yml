@@ -14,8 +14,26 @@ jobs:
           python-version: "3.12"
       - name: Install ansible-core and PyYAML
         run: python -m pip install ansible-core pyyaml
+      - name: Restore VMware collection cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ansible/collections
+          key: ${{ runner.os }}-ansible-collections-v1-${{ hashFiles('requirements.yml') }}
       - name: Install VMware collections
-        run: ansible-galaxy collection install -r requirements.yml
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if ansible-galaxy collection install -r requirements.yml; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Collection install failed (attempt $attempt); retrying."
+              sleep "$((attempt * 15))"
+            fi
+          done
+          echo "::error::Ansible collection installation failed after three attempts; playbook syntax remains unverified."
+          exit 1
       - name: Syntax-check all playbooks
         run: |
           failed=0
